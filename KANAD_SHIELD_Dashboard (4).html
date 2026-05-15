@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KANAD S.H.I.E.L.D. — Live Command Dashboard</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600;700;900&display=swap');
+:root {
+  --bg:#060c14; --panel:#0a1525; --panel2:#0d1e35; --border:#1a3a5c;
+  --teal:#00d4c8; --teal2:#00a89e; --gold:#f0a500; --red:#ff4455;
+  --green:#00e676; --blue:#2196f3; --purple:#9c27b0;
+  --text:#c8dff0; --muted:#5a7a99; --white:#eef6ff;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Exo 2',sans-serif;min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,212,200,0.012) 2px,rgba(0,212,200,0.012) 4px);pointer-events:none;z-index:9999;}
+
+/* HEADER */
+.header{background:linear-gradient(135deg,#060c14,#0a1a2e 50%,#060c14);border-bottom:2px solid var(--teal);padding:16px 28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.header-title .badge{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--teal);letter-spacing:4px;text-transform:uppercase;}
+.header-title h1{font-family:'Rajdhani',sans-serif;font-size:26px;font-weight:700;color:var(--white);letter-spacing:2px;}
+.header-title h1 span{color:var(--teal);}
+.header-right{display:flex;gap:16px;align-items:center;flex-wrap:wrap;}
+.meta-box{text-align:center;border:1px solid var(--border);padding:6px 14px;background:rgba(0,212,200,0.05);}
+.meta-box .val{font-family:'Share Tech Mono',monospace;font-size:20px;font-weight:700;color:var(--gold);display:block;}
+.meta-box .lbl{font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;}
+.countdown{display:flex;gap:6px;align-items:center;}
+.cd-unit{text-align:center;}
+.cd-unit .num{font-family:'Share Tech Mono',monospace;font-size:22px;color:var(--red);display:block;line-height:1;}
+.cd-unit .ulbl{font-size:8px;color:var(--muted);letter-spacing:1px;}
+.cd-sep{color:var(--red);font-size:18px;margin-bottom:10px;}
+
+/* NAV */
+.nav{display:flex;background:var(--panel);border-bottom:1px solid var(--border);padding:0 28px;overflow-x:auto;}
+.nav-tab{padding:12px 20px;font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;transition:all .2s;user-select:none;}
+.nav-tab:hover{color:var(--text);}
+.nav-tab.active{color:var(--teal);border-bottom-color:var(--teal);}
+
+/* MAIN */
+.main{padding:22px 28px;}
+.section{display:none;}
+.section.active{display:block;}
+.sec-title{font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--white);margin-bottom:16px;display:flex;align-items:center;gap:10px;}
+.sec-title::before{content:'';display:inline-block;width:4px;height:20px;background:var(--teal);}
+.sec-title .sub{font-size:10px;color:var(--muted);font-weight:400;letter-spacing:2px;font-family:'Share Tech Mono',monospace;}
+
+/* BUTTONS */
+.btn{font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;letter-spacing:2px;padding:7px 16px;cursor:pointer;border:none;text-transform:uppercase;transition:all .15s;user-select:none;}
+.btn-teal{background:rgba(0,212,200,0.15);color:var(--teal);border:1px solid rgba(0,212,200,0.4);}
+.btn-teal:hover{background:rgba(0,212,200,0.3);}
+.btn-red{background:rgba(255,68,85,0.15);color:var(--red);border:1px solid rgba(255,68,85,0.4);}
+.btn-red:hover{background:rgba(255,68,85,0.3);}
+.btn-gold{background:rgba(240,165,0,0.15);color:var(--gold);border:1px solid rgba(240,165,0,0.4);}
+.btn-gold:hover{background:rgba(240,165,0,0.3);}
+.btn-sm{padding:4px 10px;font-size:10px;}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;}
+.modal{background:var(--panel);border:1px solid var(--teal);padding:28px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;position:relative;}
+.modal h3{font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;color:var(--teal);letter-spacing:2px;margin-bottom:20px;text-transform:uppercase;}
+.modal-close{position:absolute;top:14px;right:16px;background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;line-height:1;}
+.modal-close:hover{color:var(--red);}
+.form-row{margin-bottom:14px;}
+.form-row label{display:block;font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;}
+.form-row input,.form-row select,.form-row textarea{width:100%;background:var(--panel2);border:1px solid var(--border);color:var(--white);padding:9px 12px;font-family:'Exo 2',sans-serif;font-size:13px;outline:none;transition:border .15s;}
+.form-row input:focus,.form-row select:focus,.form-row textarea:focus{border-color:var(--teal);}
+.form-row select option{background:var(--panel2);}
+.form-row textarea{min-height:70px;resize:vertical;}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;}
+
+/* MEMBER CARDS */
+.members-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-bottom:20px;}
+.member-card{background:var(--panel);border:1px solid var(--border);padding:16px;position:relative;transition:border .2s;}
+.member-card:hover{border-color:var(--teal);}
+.mc-top{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.avatar{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;flex-shrink:0;text-transform:uppercase;}
+.mc-info .mc-name{font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;color:var(--white);}
+.mc-info .mc-role{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;padding:2px 7px;display:inline-block;margin-top:3px;}
+.mc-squad{font-size:11px;color:var(--muted);margin-bottom:8px;}
+.mc-actions{display:flex;gap:6px;margin-top:10px;border-top:1px solid var(--border);padding-top:10px;}
+.member-left-bar{position:absolute;left:0;top:0;width:4px;height:100%;}
+
+/* TASK BOARD */
+.task-toolbar{display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap;}
+.filter-select{background:var(--panel2);border:1px solid var(--border);color:var(--text);padding:7px 12px;font-family:'Exo 2',sans-serif;font-size:12px;outline:none;cursor:pointer;}
+.tasks-container{display:flex;flex-direction:column;gap:6px;}
+.task-row{background:var(--panel);border:1px solid var(--border);padding:12px 16px;display:grid;grid-template-columns:100px 1fr 160px 100px 90px;align-items:center;gap:12px;transition:all .15s;}
+.task-row:hover{border-color:var(--border);background:var(--panel2);}
+.task-row.done-row{opacity:.5;}
+.task-row.done-row .task-title{text-decoration:line-through;color:var(--muted);}
+.priority-badge{font-family:'Share Tech Mono',monospace;font-size:9px;padding:3px 8px;letter-spacing:1px;text-align:center;white-space:nowrap;}
+.p-urgent{background:rgba(255,68,85,.15);color:var(--red);border:1px solid rgba(255,68,85,.4);}
+.p-high{background:rgba(240,165,0,.15);color:var(--gold);border:1px solid rgba(240,165,0,.4);}
+.p-normal{background:rgba(0,230,118,.15);color:var(--green);border:1px solid rgba(0,230,118,.4);}
+.task-title{font-size:13px;font-weight:600;color:var(--white);}
+.task-desc{font-size:11px;color:var(--muted);margin-top:2px;}
+.assignee-chip{display:inline-block;font-size:10px;padding:2px 7px;background:rgba(0,212,200,.08);border:1px solid rgba(0,212,200,.25);color:var(--teal);font-family:'Share Tech Mono',monospace;margin:2px 2px 2px 0;}
+.deadline-text{font-family:'Share Tech Mono',monospace;font-size:10px;}
+.task-actions{display:flex;gap:6px;align-items:center;}
+.done-checkbox{width:18px;height:18px;border:2px solid var(--border);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;transition:all .2s;}
+.done-checkbox.ticked{background:var(--green);border-color:var(--green);color:#000;}
+
+/* CHECKLIST */
+.checklist-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-bottom:20px;}
+.cl-card{background:var(--panel);border:1px solid var(--border);overflow:hidden;}
+.cl-card-header{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);}
+.cl-card-header h4{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;}
+.cl-items{padding:4px 0;}
+.cl-item{display:flex;align-items:flex-start;gap:10px;padding:9px 16px;border-bottom:1px solid rgba(26,58,92,.4);cursor:pointer;transition:background .12s;}
+.cl-item:last-child{border-bottom:none;}
+.cl-item:hover{background:rgba(0,212,200,.04);}
+.cl-checkbox{width:16px;height:16px;border:2px solid var(--border);background:transparent;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:10px;transition:all .2s;}
+.cl-item.checked .cl-checkbox{background:var(--teal);border-color:var(--teal);color:#000;}
+.cl-item.checked .cl-text{text-decoration:line-through;color:var(--muted);}
+.cl-text{font-size:12px;color:var(--text);line-height:1.4;flex:1;}
+.cl-who{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--teal);white-space:nowrap;margin-left:4px;}
+.cl-del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;padding:0 4px;line-height:1;flex-shrink:0;}
+.cl-del:hover{color:var(--red);}
+.cl-add-row{padding:8px 16px;border-top:1px solid var(--border);}
+.cl-add-input{width:100%;background:transparent;border:none;border-bottom:1px solid var(--border);color:var(--text);padding:5px 0;font-size:12px;font-family:'Exo 2',sans-serif;outline:none;}
+.cl-add-input::placeholder{color:var(--muted);}
+
+/* PROGRESS */
+.progress-section{background:var(--panel);border:1px solid var(--border);padding:18px 24px;text-align:center;margin-top:16px;}
+.prog-pct{font-family:'Share Tech Mono',monospace;font-size:40px;font-weight:700;}
+.progress-bar{height:8px;background:var(--border);margin:10px auto 6px;max-width:500px;}
+.progress-fill{height:100%;transition:width .5s,background .5s;}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-bottom:20px;}
+.stat-card{background:var(--panel);border:1px solid var(--border);padding:14px;text-align:center;}
+.stat-num{font-family:'Share Tech Mono',monospace;font-size:30px;font-weight:700;display:block;line-height:1;}
+.stat-lbl{font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:5px;display:block;}
+
+/* SCHEDULE */
+.day-block{border:1px solid var(--border);margin-bottom:14px;overflow:hidden;}
+.day-header{display:flex;align-items:center;gap:14px;padding:12px 18px;background:var(--panel2);border-bottom:1px solid var(--border);}
+.day-num{font-family:'Share Tech Mono',monospace;font-size:22px;color:var(--gold);min-width:36px;}
+.day-title{font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;color:var(--white);}
+.day-date{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:2px;}
+.sched-row{display:grid;grid-template-columns:130px 1fr 200px 50px;align-items:center;border-bottom:1px solid var(--border);padding:0;}
+.sched-row:last-child{border-bottom:none;}
+.sched-time{padding:10px 14px;font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--teal);border-right:1px solid var(--border);background:rgba(0,212,200,.02);}
+.sched-act{padding:10px 14px;font-size:12px;color:var(--text);border-right:1px solid var(--border);}
+.sched-who{padding:10px 14px;font-size:11px;color:var(--muted);display:flex;flex-wrap:wrap;gap:3px;border-right:1px solid var(--border);}
+.sched-del{padding:8px;text-align:center;}
+.sched-del button{background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;}
+.sched-del button:hover{color:var(--red);}
+.add-sched-row{padding:8px 14px;background:rgba(0,212,200,.03);border-top:1px solid var(--border);display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.sched-input{background:var(--panel2);border:1px solid var(--border);color:var(--text);padding:6px 10px;font-size:11px;font-family:'Exo 2',sans-serif;outline:none;}
+.sched-input:focus{border-color:var(--teal);}
+
+/* INFO BOX */
+.info-box{background:rgba(0,212,200,.07);border:1px solid rgba(0,212,200,.3);padding:12px 18px;margin-bottom:16px;display:flex;gap:10px;font-size:12px;color:var(--text);}
+.info-icon{color:var(--teal);font-size:16px;flex-shrink:0;}
+
+/* COLOR OPTIONS */
+.color-opts{display:flex;gap:8px;flex-wrap:wrap;}
+.color-swatch{width:26px;height:26px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:border .15s;}
+.color-swatch.selected{border-color:white;}
+
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border);}
+::-webkit-scrollbar-thumb:hover{background:var(--teal);}
+
+@media(max-width:700px){
+  .task-row{grid-template-columns:1fr;gap:6px;}
+  .sched-row{grid-template-columns:1fr;} .sched-time,.sched-act,.sched-who{border:none;border-bottom:1px solid var(--border);}
+  .main{padding:14px;}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-title">
+    <div class="badge">◈ OPERATION COMMAND CENTER ◈</div>
+    <h1>KANAD <span>S.H.I.E.L.D.</span></h1>
+    <div style="font-size:10px;color:var(--muted);margin-top:3px;font-family:'Share Tech Mono',monospace;letter-spacing:2px;">iHUB GUJARAT · CYBERSECURITY PROGRAM</div>
+  </div>
+  <div class="header-right">
+    <div class="meta-box"><span class="val" id="hdr-members">9</span><span class="lbl">Members</span></div>
+    <div class="meta-box"><span class="val" id="hdr-tasks">0</span><span class="lbl">Tasks</span></div>
+    <div class="meta-box"><span class="val" style="color:var(--red)" id="hdr-days">--</span><span class="lbl">Days Left</span></div>
+    <div class="countdown">
+      <div class="cd-unit"><span class="num" id="cd-d">--</span><span class="ulbl">DAYS</span></div>
+      <span class="cd-sep">:</span>
+      <div class="cd-unit"><span class="num" id="cd-h">--</span><span class="ulbl">HRS</span></div>
+      <span class="cd-sep">:</span>
+      <div class="cd-unit"><span class="num" id="cd-m">--</span><span class="ulbl">MIN</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <div class="nav-tab active" onclick="showTab('overview',this)">⬡ Overview</div>
+  <div class="nav-tab" onclick="showTab('members',this)">◈ Team Members</div>
+  <div class="nav-tab" onclick="showTab('tasks',this)">⊞ Tasks</div>
+  <div class="nav-tab" onclick="showTab('schedule',this)">◷ Schedule</div>
+  <div class="nav-tab" onclick="showTab('checklist',this)">✓ Checklist</div>
+</div>
+
+<div class="main">
+
+<!-- ══════════════ OVERVIEW ══════════════ -->
+<div class="section active" id="tab-overview">
+  <div class="stats-row" id="overview-stats"></div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:20px;">
+    <div style="background:var(--panel);border:1px solid var(--border);border-top:3px solid var(--red);padding:18px;">
+      <div style="font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;color:var(--red);letter-spacing:2px;margin-bottom:10px;text-transform:uppercase;">⚡ PHASE 1 — RIGHT NOW</div>
+      <div id="phase1-tasks" style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--text);"></div>
+    </div>
+    <div style="background:var(--panel);border:1px solid var(--border);border-top:3px solid var(--gold);padding:18px;">
+      <div style="font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;color:var(--gold);letter-spacing:2px;margin-bottom:10px;text-transform:uppercase;">⚡ PHASE 2 — 2–3 DAYS BEFORE</div>
+      <div id="phase2-tasks" style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--text);"></div>
+    </div>
+    <div style="background:var(--panel);border:1px solid var(--border);border-top:3px solid var(--teal);padding:18px;">
+      <div style="font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;color:var(--teal);letter-spacing:2px;margin-bottom:10px;text-transform:uppercase;">⚡ PHASE 3 — ON EVENT DAYS</div>
+      <div id="phase3-tasks" style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--text);"></div>
+    </div>
+  </div>
+
+  <div class="sec-title">Team Overview <span class="sub">// QUICK SNAPSHOT</span></div>
+  <div id="overview-team" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;"></div>
+</div>
+
+<!-- ══════════════ MEMBERS ══════════════ -->
+<div class="section" id="tab-members">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+    <div class="sec-title" style="margin-bottom:0;">Team Members <span class="sub">// EDIT / ADD / REMOVE</span></div>
+    <button class="btn btn-teal" onclick="openAddMember()">+ ADD MEMBER</button>
+  </div>
+  <div class="info-box"><span class="info-icon">◈</span><div>Click <strong style="color:var(--teal)">EDIT</strong> on any card to change name, role, squad or tasks. Click <strong style="color:var(--red)">REMOVE</strong> to delete. Add new members with the button above.</div></div>
+  <div class="members-grid" id="members-grid"></div>
+</div>
+
+<!-- ══════════════ TASKS ══════════════ -->
+<div class="section" id="tab-tasks">
+  <div class="task-toolbar">
+    <button class="btn btn-teal" onclick="openAddTask()">+ ADD TASK</button>
+    <select class="filter-select" id="filter-priority" onchange="renderTasks()">
+      <option value="all">All Priorities</option>
+      <option value="URGENT">🔴 Urgent Only</option>
+      <option value="HIGH">🟡 High Only</option>
+      <option value="NORMAL">🟢 Normal Only</option>
+    </select>
+    <select class="filter-select" id="filter-status" onchange="renderTasks()">
+      <option value="all">All Status</option>
+      <option value="pending">Pending</option>
+      <option value="done">Done</option>
+    </select>
+    <div style="margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted);" id="task-count-label"></div>
+  </div>
+  <div class="tasks-container" id="tasks-container"></div>
+</div>
+
+<!-- ══════════════ SCHEDULE ══════════════ -->
+<div class="section" id="tab-schedule">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+    <div class="sec-title" style="margin-bottom:0;">Event Schedule <span class="sub">// 27–28–29 MAY 2026</span></div>
+    <button class="btn btn-teal" onclick="openAddDay()">+ ADD DAY</button>
+  </div>
+  <div class="info-box"><span class="info-icon">◈</span><div>Each day has its own block. Add sessions inside any day. Edit or delete any row.</div></div>
+  <div id="schedule-container"></div>
+</div>
+
+<!-- ══════════════ CHECKLIST ══════════════ -->
+<div class="section" id="tab-checklist">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+    <div class="sec-title" style="margin-bottom:0;">Master Checklist <span class="sub">// CLICK TO MARK DONE</span></div>
+    <button class="btn btn-teal" onclick="openAddCategory()">+ ADD CATEGORY</button>
+  </div>
+  <div class="checklist-grid" id="checklist-grid"></div>
+  <div class="progress-section">
+    <div style="font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:2px;margin-bottom:8px;">OVERALL COMPLETION</div>
+    <div class="prog-pct" id="prog-pct">0%</div>
+    <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%;background:var(--teal);"></div></div>
+    <div style="font-size:11px;color:var(--muted);margin-top:6px;" id="prog-text">0 of 0 completed</div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<!-- ══════════════ MODALS ══════════════ -->
+
+<!-- Add/Edit Member -->
+<div class="modal-overlay" id="modal-member" style="display:none;">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-member')">✕</button>
+    <h3 id="modal-member-title">Add Member</h3>
+    <div class="form-row"><label>Full Name</label><input id="m-name" placeholder="e.g. Rahul Shah" /></div>
+    <div class="form-row"><label>Role / Title</label><input id="m-role" placeholder="e.g. Squad Lead A, Support Intern" /></div>
+    <div class="form-row"><label>Squad / Team</label>
+      <select id="m-squad">
+        <option value="Supervisor">Supervisor</option>
+        <option value="Squad Lead A">Squad Lead A — Startup Track</option>
+        <option value="Squad Lead B">Squad Lead B — Investor & Ops</option>
+        <option value="Support — Squad A">Support — Squad A</option>
+        <option value="Support — Squad B">Support — Squad B</option>
+        <option value="Custom">Custom / Other</option>
+      </select>
+    </div>
+    <div class="form-row"><label>Primary Responsibility</label><input id="m-primary" placeholder="e.g. Startup calling & Excel tracker" /></div>
+    <div class="form-row"><label>Key Tasks (one per line)</label><textarea id="m-tasks" placeholder="Shortlist startups&#10;Call confirmed startups&#10;Update tracker daily"></textarea></div>
+    <div class="form-row"><label>Color Theme</label>
+      <div class="color-opts" id="m-color-opts">
+        <div class="color-swatch selected" style="background:#f0a500;" data-color="gold" onclick="selectColor(this)"></div>
+        <div class="color-swatch" style="background:#00d4c8;" data-color="teal" onclick="selectColor(this)"></div>
+        <div class="color-swatch" style="background:#2196f3;" data-color="blue" onclick="selectColor(this)"></div>
+        <div class="color-swatch" style="background:#9c27b0;" data-color="purple" onclick="selectColor(this)"></div>
+        <div class="color-swatch" style="background:#ff4455;" data-color="red" onclick="selectColor(this)"></div>
+        <div class="color-swatch" style="background:#00e676;" data-color="green" onclick="selectColor(this)"></div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-red" onclick="closeModal('modal-member')">CANCEL</button>
+      <button class="btn btn-teal" onclick="saveMember()">SAVE MEMBER</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Task -->
+<div class="modal-overlay" id="modal-task" style="display:none;">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-task')">✕</button>
+    <h3 id="modal-task-title">Add Task</h3>
+    <div class="form-row"><label>Task Title</label><input id="t-title" placeholder="e.g. Startup shortlisting" /></div>
+    <div class="form-row"><label>Details / Instructions</label><textarea id="t-desc" placeholder="Explain what needs to be done..."></textarea></div>
+    <div class="form-row"><label>Priority</label>
+      <select id="t-priority">
+        <option value="URGENT">🔴 URGENT — Do Today</option>
+        <option value="HIGH">🟡 HIGH — 2–3 Days Before</option>
+        <option value="NORMAL">🟢 NORMAL — Before Event</option>
+      </select>
+    </div>
+    <div class="form-row"><label>Phase (for Overview)</label>
+      <select id="t-phase">
+        <option value="1">Phase 1 — Right Now</option>
+        <option value="2">Phase 2 — 2–3 Days Before</option>
+        <option value="3">Phase 3 — On Event Days</option>
+      </select>
+    </div>
+    <div class="form-row"><label>Deadline</label><input id="t-deadline" placeholder="e.g. TODAY, 25 May, DAY BEFORE" /></div>
+    <div class="form-row"><label>Assigned To (comma separated)</label><input id="t-assign" placeholder="e.g. E1, S1, DS" /></div>
+    <div class="modal-actions">
+      <button class="btn btn-red" onclick="closeModal('modal-task')">CANCEL</button>
+      <button class="btn btn-teal" onclick="saveTask()">SAVE TASK</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Day (Schedule) -->
+<div class="modal-overlay" id="modal-day" style="display:none;">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-day')">✕</button>
+    <h3>Add Event Day</h3>
+    <div class="form-row"><label>Day Number</label><input id="day-num" placeholder="e.g. 27" /></div>
+    <div class="form-row"><label>Day Title</label><input id="day-title" placeholder="e.g. Hackathon Problem Showcase" /></div>
+    <div class="form-row"><label>Date Label</label><input id="day-date" placeholder="e.g. Wednesday · 27 May 2026" /></div>
+    <div class="form-row"><label>Focus Tag</label><input id="day-focus" placeholder="e.g. STARTUP FOCUS" /></div>
+    <div class="modal-actions">
+      <button class="btn btn-red" onclick="closeModal('modal-day')">CANCEL</button>
+      <button class="btn btn-teal" onclick="saveDay()">ADD DAY</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Checklist Category -->
+<div class="modal-overlay" id="modal-cat" style="display:none;">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-cat')">✕</button>
+    <h3>Add Checklist Category</h3>
+    <div class="form-row"><label>Category Name</label><input id="cat-name" placeholder="e.g. 🔴 Urgent — Do Today" /></div>
+    <div class="form-row"><label>Color</label>
+      <select id="cat-color">
+        <option value="var(--red)">🔴 Red — Urgent</option>
+        <option value="var(--gold)">🟡 Gold — High</option>
+        <option value="var(--teal)">🔵 Teal — Normal</option>
+        <option value="var(--green)">🟢 Green — Done</option>
+        <option value="var(--blue)">🔷 Blue — Info</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-red" onclick="closeModal('modal-cat')">CANCEL</button>
+      <button class="btn btn-teal" onclick="saveCategory()">ADD CATEGORY</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  DATA STORE
+// ═══════════════════════════════════════════════════════
+let DATA = {
+  members: [
+    { id:1, name:"Dilip Sir", role:"Supervisor", squad:"Supervisor", primary:"Final approvals, senior stakeholder & police coordination", tasks:["Final approval of all shortlists","Senior stakeholder & police meetings","Investor relationship management","Event-day oversight & briefing"], color:"gold" },
+    { id:2, name:"Experienced Intern 1", role:"Squad Lead A", squad:"Squad Lead A", primary:"Lead startup shortlisting, calling, Excel tracker, Day 1 coordination", tasks:["Lead startup shortlist & get approval","Manage Squad A (S1, S2, S3)","Create & maintain startup Excel tracker","Day 1 session coordination","Compile day-end report for Dilip Sir"], color:"teal" },
+    { id:3, name:"Experienced Intern 2", role:"Squad Lead B", squad:"Squad Lead B", primary:"Lead investor/VC outreach, logistics, accommodation, Day 2–3 coordination", tasks:["Lead investor/VC shortlist & calling","Manage Squad B (S4, S5, S6)","Handle venue & accommodation logistics","Day 2 & 3 investor connect coordination","Compile day-end report for Dilip Sir"], color:"teal" },
+    { id:4, name:"Support Intern 1", role:"Support — Squad A", squad:"Support — Squad A", primary:"Startup calling & confirmation tracking", tasks:["Call startups (Batch A)","Update calling tracker after each call","Send confirmation message/email","Registration desk on Day 1"], color:"blue" },
+    { id:5, name:"Support Intern 2", role:"Support — Squad A", squad:"Support — Squad A", primary:"Startup documentation & one-pager collection", tasks:["Create startup master Excel sheet","Collect one-pagers from confirmed startups","Organize Google Drive folder for profiles","Participant data sheet for event kits"], color:"blue" },
+    { id:6, name:"Support Intern 3", role:"Support — Squad A", squad:"Support — Squad A", primary:"Venue setup, printing, name badges, event kits", tasks:["Venue setup checklist execution","Print name badges for all attendees","Prepare event kits (agenda, notepad, pen, wifi)","Banners/standees/signage installation","AV check — projector, mic, screen"], color:"blue" },
+    { id:7, name:"Support Intern 4", role:"Support — Squad B", squad:"Support — Squad B", primary:"Investor/VC calling & calendar invites", tasks:["Call investors/VCs (Batch A)","Maintain investor tracker","Send calendar invites & follow-up on WhatsApp","Escort investors on Day 2 & 3"], color:"purple" },
+    { id:8, name:"Support Intern 5", role:"Support — Squad B", squad:"Support — Squad B", primary:"Accommodation, travel & food coordination", tasks:["Collect travel details from outstation guests","Book/confirm hotel accommodation","Arrange airport/station pickup & drop","Coordinate catering for all 3 days"], color:"purple" },
+    { id:9, name:"Support Intern 6", role:"Support — Squad B", squad:"Support — Squad B", primary:"Documentation, MOM, photography & media", tasks:["Prepare MOM template before Day 1","Take photos & video throughout event","Write minutes for all sessions","Compile investor feedback notes","Upload media to shared folder daily"], color:"purple" },
+  ],
+  tasks: [
+    { id:1, title:"Startup Shortlisting", desc:"E1 prepares shortlist — sector, name, contact, problem area. Dilip Sir approves.", priority:"URGENT", phase:1, deadline:"TODAY", assignees:["E1","DS"], done:false },
+    { id:2, title:"Startup Calling Campaign", desc:"E1 does first batch (senior). S1 calls remaining. Both update same Excel tracker. Target: all confirmed within 2 days.", priority:"URGENT", phase:1, deadline:"TODAY / TMR", assignees:["S1","E1"], done:false },
+    { id:3, title:"Master Excel Tracker — Startups", desc:"Columns: Name | Sector | Contact | Called? | Confirmed? | One-Pager? | Notes. Share as Google Sheet.", priority:"URGENT", phase:1, deadline:"TODAY", assignees:["S2"], done:false },
+    { id:4, title:"Confirmation Emails to Startups", desc:"After each confirmed call → send email with date, venue, parking, schedule overview.", priority:"URGENT", phase:1, deadline:"SAME DAY AS CALL", assignees:["S1"], done:false },
+    { id:5, title:"Investor / VC Shortlisting", desc:"E2 prepares list from previous contacts + new outreach. Dilip Sir approves VIP list separately.", priority:"URGENT", phase:1, deadline:"TODAY", assignees:["E2","DS"], done:false },
+    { id:6, title:"Investor / VC Calling", desc:"E2 handles senior VCs personally. S4 handles others + sends calendar invites + follow-up WhatsApp.", priority:"URGENT", phase:1, deadline:"TODAY / TMR", assignees:["E2","S4"], done:false },
+    { id:7, title:"WhatsApp Group — All Members", desc:"Create one WhatsApp group for all 9 team members. Pin this dashboard link.", priority:"URGENT", phase:1, deadline:"TODAY", assignees:["E1"], done:false },
+    { id:8, title:"Investor Excel Tracker", desc:"Columns: Name | Fund | Contact | Called? | Confirmed? | Day? | Notes.", priority:"URGENT", phase:1, deadline:"TODAY", assignees:["S4"], done:false },
+    { id:9, title:"Collect Startup One-Pagers", desc:"Follow up with each confirmed startup. Create Google Drive folder. Format: StartupName_OnePager.pdf", priority:"HIGH", phase:2, deadline:"2 DAYS BEFORE", assignees:["S2"], done:false },
+    { id:10, title:"Accommodation & Travel Coordination", desc:"Collect travel info from outstation attendees. Book hotels if needed. Arrange pickup from airport/station.", priority:"HIGH", phase:2, deadline:"3 DAYS BEFORE", assignees:["S5"], done:false },
+    { id:11, title:"Venue Setup Plan", desc:"Seating plan, projector test, mics, wifi, extension boards, water, name plates, standees, registration desk.", priority:"HIGH", phase:2, deadline:"DAY BEFORE", assignees:["S3","E1"], done:false },
+    { id:12, title:"Name Badges & Event Kits", desc:"Print badges for all: startup, investor, police, intern. Kits: agenda, notepad, pen, badge, wifi slip.", priority:"HIGH", phase:2, deadline:"DAY BEFORE", assignees:["S3"], done:false },
+    { id:13, title:"Run-of-Show Document", desc:"Detailed schedule with intern positions for each session. Who stands where. Who escorts whom.", priority:"HIGH", phase:2, deadline:"2 DAYS BEFORE", assignees:["E1","E2"], done:false },
+    { id:14, title:"Police Dept. Coordinator Briefing", desc:"Dilip Sir handles senior contact. E2 sends schedule and logistics info. Confirm Day 1 afternoon timings.", priority:"HIGH", phase:2, deadline:"3 DAYS BEFORE", assignees:["DS","E2"], done:false },
+    { id:15, title:"Food & Catering Order", desc:"Confirm headcounts. Order lunch + high tea + dinner for all 3 days. Get caterer confirmation.", priority:"HIGH", phase:2, deadline:"2 DAYS BEFORE", assignees:["S5"], done:false },
+    { id:16, title:"Reminder Messages — Day Before", desc:"Send WhatsApp reminder to all startups, investors, police officials. Include: time, venue address, parking.", priority:"HIGH", phase:2, deadline:"26 MAY EVENING", assignees:["S1","S4"], done:false },
+    { id:17, title:"Day 1 — Registration Desk", desc:"S1 manages attendance sheet. S3 handles kits + badges. E1 oversees flow.", priority:"NORMAL", phase:3, deadline:"27 MAY 10:00 AM", assignees:["S1","S3"], done:false },
+    { id:18, title:"Day 1 — AV & Tech Support", desc:"S3 manages projector/slides/mic throughout. Test everything 30 min before start.", priority:"NORMAL", phase:3, deadline:"27 MAY 10:00 AM", assignees:["S3"], done:false },
+    { id:19, title:"Day 1 — MOM & Photography", desc:"S6 takes notes of all sessions + photographs. Send compiled notes to Dilip Sir by 9 PM.", priority:"NORMAL", phase:3, deadline:"27 MAY 9 PM", assignees:["S6"], done:false },
+    { id:20, title:"Day 2 — Investor Connect Coordination", desc:"E2 manages investor-startup pairing. S4 handles meeting rooms + refreshments. S6 documents outcomes.", priority:"NORMAL", phase:3, deadline:"28 MAY", assignees:["E2","S4","S6"], done:false },
+    { id:21, title:"Day 3 — Full Investor Deep-dive", desc:"All interns rotate duties. E1+E2 always present. Dilip Sir handles VIP investors. Breaks every 90 min.", priority:"NORMAL", phase:3, deadline:"29 MAY", assignees:["All"], done:false },
+    { id:22, title:"Post-Event Report", desc:"S6 compiles all MOMs + feedback. E1+E2 review. Dilip Sir signs off. Send to management.", priority:"NORMAL", phase:3, deadline:"30 MAY", assignees:["DS","E1","E2","S6"], done:false },
+    { id:23, title:"Photography & Media Upload", desc:"Upload all photos/videos to shared Google Drive folder at end of each day.", priority:"NORMAL", phase:3, deadline:"END OF EACH DAY", assignees:["S6"], done:false },
+  ],
+  schedule: [
+    { id:1, dayNum:"27", dayTitle:"Hackathon Problem Showcase", dayDate:"Wednesday · 27 May 2026", dayFocus:"STARTUP FOCUS",
+      rows:[
+        { time:"9:00–10:30 AM", activity:"INTERN PREP — Registration desk, AV check, seating, welcome banners", who:"S3, S1" },
+        { time:"10:30–11:30 AM", activity:"Inaugural Session — iHub + Ahmedabad Cyber Crime Police", who:"DS, E1, E2" },
+        { time:"11:30–1:30 PM", activity:"Industry Presentations — Cybersecurity solutions by startups (S3: AV/slides; S6: notes+photos)", who:"E1, S3, S6" },
+        { time:"1:30–2:30 PM", activity:"🍽 Lunch Break (S5 arranges)", who:"S5" },
+        { time:"2:30–6:30 PM", activity:"Police Problem Statements to startups, students & academic partners (S6: detailed notes; E1: Q&A flow)", who:"DS, E1, S6, S1, S2" },
+        { time:"6:30–7:30 PM", activity:"High Tea Roundtable — Senior police officials", who:"DS, E2" },
+        { time:"7:30 PM+", activity:"Networking Dinner (S5 pre-arranged)", who:"All" },
+      ]
+    },
+    { id:2, dayNum:"28", dayTitle:"Roundtable & Way Forward", dayDate:"Thursday · 28 May 2026", dayFocus:"ROUNDTABLE FOCUS",
+      rows:[
+        { time:"9:30–11:00 AM", activity:"INTERN PREP — AV check, room setup, refreshments ready", who:"S3, S5" },
+        { time:"11:00–1:00 PM", activity:"Roundtable Discussion — Industry + Police + iHub (S6: MOM; E1: time management; S3: AV)", who:"DS, E1, E2, S3, S6" },
+        { time:"1:00–2:00 PM", activity:"🍽 Lunch Break", who:"S5" },
+        { time:"2:00–5:00 PM", activity:"Investor Introduction + Deep-dive Connect (E2: investor flow; S4: rooms+refreshments; S6: notes)", who:"DS, E2, S4, S6" },
+        { time:"5:00 PM", activity:"Day-end report compiled and sent to Dilip Sir", who:"E1, E2, S6" },
+      ]
+    },
+    { id:3, dayNum:"29", dayTitle:"Investor–Startup–Govt. Connect", dayDate:"Friday · 29 May 2026", dayFocus:"INVESTOR FOCUS",
+      rows:[
+        { time:"9:30–10:30 AM", activity:"INTERN PREP — Final room check, investor list confirmed, pairing schedule ready", who:"E2, S4" },
+        { time:"10:30–11:00 AM", activity:"Introductory Meeting — Investors + iHub", who:"DS, E2" },
+        { time:"11:00–1:30 PM", activity:"Investor Deep-dive (Morning) — E2: pairing; S4: escorts; S1: startup area; S6: documents", who:"E2, S4, S1, S6" },
+        { time:"1:30–2:30 PM", activity:"🍽 Lunch Break", who:"S5" },
+        { time:"2:30–7:00 PM", activity:"Investor Deep-dive (Afternoon — full session) — All interns rotate, breaks every 90 min", who:"All" },
+        { time:"7:00 PM+", activity:"Closing Networking Dinner (S5 pre-arranged)", who:"All" },
+        { time:"9:00 PM", activity:"Final day report + event wrap-up sent to management", who:"DS, E1, E2, S6" },
+      ]
+    },
+  ],
+  checklist: [
+    { id:1, name:"🔴 URGENT — Do Today", color:"var(--red)",
+      items:[
+        { id:101, text:"Startup shortlist prepared & approved by Dilip Sir", who:"E1+DS", done:false },
+        { id:102, text:"Investor / VC shortlist prepared & approved", who:"E2+DS", done:false },
+        { id:103, text:"Startup calling Excel tracker created (shared Google Sheet)", who:"S2", done:false },
+        { id:104, text:"Investor tracking Excel created", who:"S4", done:false },
+        { id:105, text:"Startup calling started — first batch", who:"S1+E1", done:false },
+        { id:106, text:"Investor/VC calling started — first batch", who:"E2+S4", done:false },
+        { id:107, text:"WhatsApp group created for all 9 team members", who:"E1", done:false },
+        { id:108, text:"Task ownership confirmed with each intern", who:"DS+E1+E2", done:false },
+      ]
+    },
+    { id:2, name:"🟡 HIGH — 2–3 Days Before", color:"var(--gold)",
+      items:[
+        { id:201, text:"All startups called and confirmations noted in tracker", who:"S1+E1", done:false },
+        { id:202, text:"All VCs/investors called and confirmations noted", who:"S4+E2", done:false },
+        { id:203, text:"Confirmation emails sent to all confirmed participants", who:"S1+S4", done:false },
+        { id:204, text:"Startup one-pagers collected & organized in Drive folder", who:"S2", done:false },
+        { id:205, text:"Accommodation bookings confirmed for outstation guests", who:"S5", done:false },
+        { id:206, text:"Police dept. coordinator briefed with schedule & logistics", who:"DS+E2", done:false },
+        { id:207, text:"Food & catering confirmed for all 3 days", who:"S5", done:false },
+        { id:208, text:"Run-of-show doc with intern positions per session finalized", who:"E1+E2", done:false },
+        { id:209, text:"Reminder messages prepared (send day before event)", who:"S1+S4", done:false },
+      ]
+    },
+    { id:3, name:"🔵 VENUE — Day Before (26 May)", color:"var(--blue)",
+      items:[
+        { id:301, text:"Hall seating arrangement completed", who:"S3", done:false },
+        { id:302, text:"Projector / screen / AV tested and working", who:"S3", done:false },
+        { id:303, text:"Microphones tested (handheld + lapel)", who:"S3", done:false },
+        { id:304, text:"Banners / standees / branding installed", who:"S3", done:false },
+        { id:305, text:"Name badges printed for all attendees", who:"S3", done:false },
+        { id:306, text:"Event kits packed (agenda, notepad, pen, badge, wifi)", who:"S3", done:false },
+        { id:307, text:"Registration desk set up with attendance sheet", who:"S1", done:false },
+        { id:308, text:"Water bottles and refreshments arranged at venue", who:"S5", done:false },
+        { id:309, text:"Parking instructions ready to share with guests", who:"S3", done:false },
+      ]
+    },
+    { id:4, name:"📋 DOCUMENTATION — All 3 Days", color:"var(--teal)",
+      items:[
+        { id:401, text:"MOM template ready before Day 1", who:"S6", done:false },
+        { id:402, text:"Jury / investor feedback sheet ready", who:"S6", done:false },
+        { id:403, text:"Day 1 MOM completed & sent to Dilip Sir by 9 PM", who:"S6+E1", done:false },
+        { id:404, text:"Day 1 photos uploaded to shared Drive folder", who:"S6", done:false },
+        { id:405, text:"Day 2 MOM completed & sent by 9 PM", who:"S6+E2", done:false },
+        { id:406, text:"Day 2 photos uploaded to shared Drive folder", who:"S6", done:false },
+        { id:407, text:"Day 3 MOM completed & sent by 9 PM", who:"S6+E2", done:false },
+        { id:408, text:"Day 3 photos uploaded to shared Drive folder", who:"S6", done:false },
+        { id:409, text:"Investor feedback notes compiled after Day 3", who:"S6+E2", done:false },
+        { id:410, text:"Final event report sent to management", who:"DS+E1+E2", done:false },
+      ]
+    },
+  ],
+  nextId: 100
+};
+
+const COLOR_MAP = {
+  gold:   { bg:"rgba(240,165,0,0.2)",  text:"var(--gold)",   border:"var(--gold)",   bar:"#f0a500" },
+  teal:   { bg:"rgba(0,212,200,0.2)",  text:"var(--teal)",   border:"var(--teal)",   bar:"#00d4c8" },
+  blue:   { bg:"rgba(33,150,243,0.2)", text:"var(--blue)",   border:"var(--blue)",   bar:"#2196f3" },
+  purple: { bg:"rgba(156,39,176,0.2)", text:"var(--purple)", border:"var(--purple)", bar:"#9c27b0" },
+  red:    { bg:"rgba(255,68,85,0.2)",  text:"var(--red)",    border:"var(--red)",    bar:"#ff4455" },
+  green:  { bg:"rgba(0,230,118,0.2)",  text:"var(--green)",  border:"var(--green)",  bar:"#00e676" },
+};
+function colorStyle(c) { return COLOR_MAP[c] || COLOR_MAP.blue; }
+
+let editingMemberId = null;
+let editingTaskId = null;
+let selectedColor = "gold";
+
+function showTab(id, el) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  if(el) el.classList.add('active');
+}
+
+function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if(e.target === o) o.style.display = 'none'; });
+});
+
+function openAddMember() {
+  editingMemberId = null;
+  document.getElementById('modal-member-title').textContent = 'Add Member';
+  ['m-name','m-role','m-primary','m-tasks'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('m-squad').value = 'Support — Squad A';
+  selectedColor = 'blue'; updateColorSwatches();
+  openModal('modal-member');
+}
+
+function openEditMember(id) {
+  const m = DATA.members.find(x => x.id === id); if(!m) return;
+  editingMemberId = id;
+  document.getElementById('modal-member-title').textContent = 'Edit Member';
+  document.getElementById('m-name').value = m.name;
+  document.getElementById('m-role').value = m.role;
+  document.getElementById('m-squad').value = m.squad;
+  document.getElementById('m-primary').value = m.primary;
+  document.getElementById('m-tasks').value = m.tasks.join('\n');
+  selectedColor = m.color; updateColorSwatches();
+  openModal('modal-member');
+}
+
+function selectColor(el) { selectedColor = el.dataset.color; updateColorSwatches(); }
+function updateColorSwatches() {
+  document.querySelectorAll('.color-swatch').forEach(s => s.classList.toggle('selected', s.dataset.color === selectedColor));
+}
+
+function saveMember() {
+  const name = document.getElementById('m-name').value.trim();
+  if(!name) { alert('Please enter a name'); return; }
+  const obj = { id: editingMemberId || (++DATA.nextId), name, role: document.getElementById('m-role').value.trim() || 'Member', squad: document.getElementById('m-squad').value, primary: document.getElementById('m-primary').value.trim(), tasks: document.getElementById('m-tasks').value.split('\n').map(t=>t.trim()).filter(Boolean), color: selectedColor };
+  if(editingMemberId) { const idx = DATA.members.findIndex(x => x.id === editingMemberId); if(idx > -1) DATA.members[idx] = obj; }
+  else DATA.members.push(obj);
+  closeModal('modal-member'); renderAll();
+}
+
+function removeMember(id) {
+  if(!confirm('Remove this member?')) return;
+  DATA.members = DATA.members.filter(x => x.id !== id); renderAll();
+}
+
+function renderMembers() {
+  const grid = document.getElementById('members-grid'); grid.innerHTML = '';
+  DATA.members.forEach(m => {
+    const c = colorStyle(m.color);
+    const initials = m.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    const div = document.createElement('div'); div.className = 'member-card';
+    div.innerHTML = `<div class="member-left-bar" style="background:${c.bar};"></div>
+      <div class="mc-top"><div class="avatar" style="background:${c.bg};color:${c.text};border:2px solid ${c.border};">${initials}</div>
+      <div class="mc-info"><div class="mc-name">${m.name}</div><span class="mc-role" style="background:${c.bg};color:${c.text};border:1px solid ${c.border};">${m.role}</span></div></div>
+      <div class="mc-squad" style="font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:1px;">${m.squad}</div>
+      ${m.primary ? `<div style="font-size:11px;color:var(--text);margin-bottom:8px;">${m.primary}</div>` : ''}
+      ${m.tasks.length ? `<div style="display:flex;flex-direction:column;gap:4px;">${m.tasks.map(t=>`<div style="font-size:11px;color:var(--muted);display:flex;gap:6px;"><span style="color:${c.text};">▸</span><span>${t}</span></div>`).join('')}</div>` : ''}
+      <div class="mc-actions"><button class="btn btn-teal btn-sm" onclick="openEditMember(${m.id})">EDIT</button><button class="btn btn-red btn-sm" onclick="removeMember(${m.id})">REMOVE</button></div>`;
+    grid.appendChild(div);
+  });
+  document.getElementById('hdr-members').textContent = DATA.members.length;
+}
+
+function openAddTask() {
+  editingTaskId = null;
+  document.getElementById('modal-task-title').textContent = 'Add Task';
+  ['t-title','t-desc','t-deadline','t-assign'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('t-priority').value = 'URGENT';
+  document.getElementById('t-phase').value = '1';
+  openModal('modal-task');
+}
+
+function openEditTask(id) {
+  const t = DATA.tasks.find(x => x.id === id); if(!t) return;
+  editingTaskId = id;
+  document.getElementById('modal-task-title').textContent = 'Edit Task';
+  document.getElementById('t-title').value = t.title;
+  document.getElementById('t-desc').value = t.desc;
+  document.getElementById('t-priority').value = t.priority;
+  document.getElementById('t-phase').value = String(t.phase);
+  document.getElementById('t-deadline').value = t.deadline;
+  document.getElementById('t-assign').value = t.assignees.join(', ');
+  openModal('modal-task');
+}
+
+function saveTask() {
+  const title = document.getElementById('t-title').value.trim();
+  if(!title) { alert('Please enter a task title'); return; }
+  const obj = { id: editingTaskId || (++DATA.nextId), title, desc: document.getElementById('t-desc').value.trim(), priority: document.getElementById('t-priority').value, phase: parseInt(document.getElementById('t-phase').value), deadline: document.getElementById('t-deadline').value.trim(), assignees: document.getElementById('t-assign').value.split(',').map(s=>s.trim()).filter(Boolean), done: false };
+  if(editingTaskId) { const idx = DATA.tasks.findIndex(x => x.id === editingTaskId); if(idx > -1) { obj.done = DATA.tasks[idx].done; DATA.tasks[idx] = obj; } }
+  else DATA.tasks.push(obj);
+  closeModal('modal-task'); renderAll();
+}
+
+function removeTask(id) {
+  if(!confirm('Remove this task?')) return;
+  DATA.tasks = DATA.tasks.filter(x => x.id !== id); renderAll();
+}
+
+function toggleTaskDone(id) {
+  const t = DATA.tasks.find(x => x.id === id); if(t) t.done = !t.done; renderAll();
+}
+
+function renderTasks() {
+  const pf = document.getElementById('filter-priority').value;
+  const sf = document.getElementById('filter-status').value;
+  let list = DATA.tasks.filter(t => {
+    if(pf !== 'all' && t.priority !== pf) return false;
+    if(sf === 'pending' && t.done) return false;
+    if(sf === 'done' && !t.done) return false;
+    return true;
+  });
+  const order = { URGENT:0, HIGH:1, NORMAL:2 };
+  list.sort((a,b) => { if(a.done !== b.done) return a.done ? 1 : -1; return (order[a.priority]||0) - (order[b.priority]||0); });
+  const container = document.getElementById('tasks-container'); container.innerHTML = '';
+  document.getElementById('task-count-label').textContent = `${list.filter(t=>!t.done).length} pending · ${list.filter(t=>t.done).length} done`;
+  if(!list.length) { container.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted);font-family:\'Share Tech Mono\',monospace;font-size:12px;letter-spacing:2px;">NO TASKS FOUND</div>'; return; }
+  list.forEach(t => {
+    const pClass = t.priority === 'URGENT' ? 'p-urgent' : t.priority === 'HIGH' ? 'p-high' : 'p-normal';
+    const pLabel = t.priority === 'URGENT' ? '🔴 URGENT' : t.priority === 'HIGH' ? '🟡 HIGH' : '🟢 NORMAL';
+    const deadlineColor = t.priority === 'URGENT' ? 'var(--red)' : t.priority === 'HIGH' ? 'var(--gold)' : 'var(--green)';
+    const row = document.createElement('div'); row.className = 'task-row' + (t.done ? ' done-row' : '');
+    row.innerHTML = `<div><span class="priority-badge ${pClass}">${pLabel}</span></div>
+      <div><div class="task-title">${t.title}</div>${t.desc ? `<div class="task-desc">${t.desc}</div>` : ''}</div>
+      <div>${t.assignees.map(a=>`<span class="assignee-chip">${a}</span>`).join('')}</div>
+      <div class="deadline-text" style="color:${deadlineColor};">${t.deadline}</div>
+      <div class="task-actions"><div class="done-checkbox ${t.done?'ticked':''}" onclick="toggleTaskDone(${t.id})">${t.done?'✓':''}</div>
+      <button class="btn btn-teal btn-sm" onclick="openEditTask(${t.id})">EDIT</button>
+      <button class="btn btn-red btn-sm" onclick="removeTask(${t.id})">✕</button></div>`;
+    container.appendChild(row);
+  });
+  document.getElementById('hdr-tasks').textContent = DATA.tasks.length;
+}
+
+function openAddDay() {
+  ['day-num','day-title','day-date','day-focus'].forEach(id => document.getElementById(id).value = '');
+  openModal('modal-day');
+}
+
+function saveDay() {
+  const num = document.getElementById('day-num').value.trim();
+  const title = document.getElementById('day-title').value.trim();
+  if(!num || !title) { alert('Day number and title required'); return; }
+  DATA.schedule.push({ id: ++DATA.nextId, dayNum: num, dayTitle: title, dayDate: document.getElementById('day-date').value.trim(), dayFocus: document.getElementById('day-focus').value.trim(), rows: [] });
+  closeModal('modal-day'); renderSchedule();
+}
+
+function removeDay(id) {
+  if(!confirm('Remove this day?')) return;
+  DATA.schedule = DATA.schedule.filter(d => d.id !== id); renderSchedule();
+}
+
+function addSchedRow(dayId) {
+  const day = DATA.schedule.find(d => d.id === dayId); if(!day) return;
+  const timeEl = document.getElementById('sched-time-' + dayId);
+  const actEl = document.getElementById('sched-act-' + dayId);
+  const whoEl = document.getElementById('sched-who-' + dayId);
+  const act = actEl.value.trim(); if(!act) { alert('Activity is required'); return; }
+  day.rows.push({ time: timeEl.value.trim(), activity: act, who: whoEl.value.trim() });
+  timeEl.value = ''; actEl.value = ''; whoEl.value = ''; renderSchedule();
+}
+
+function removeSchedRow(dayId, rowIdx) {
+  const day = DATA.schedule.find(d => d.id === dayId); if(day) day.rows.splice(rowIdx, 1); renderSchedule();
+}
+
+function renderSchedule() {
+  const container = document.getElementById('schedule-container'); container.innerHTML = '';
+  DATA.schedule.forEach(day => {
+    const block = document.createElement('div'); block.className = 'day-block';
+    block.innerHTML = `<div class="day-header"><div class="day-num">${day.dayNum}</div>
+      <div><div class="day-title">${day.dayTitle}</div><div class="day-date">${day.dayDate}</div></div>
+      ${day.dayFocus ? `<div style="margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;padding:4px 10px;background:rgba(240,165,0,.1);border:1px solid rgba(240,165,0,.3);color:var(--gold);">${day.dayFocus}</div>` : ''}
+      <button class="btn btn-red btn-sm" style="margin-left:8px;" onclick="removeDay(${day.id})">✕ DAY</button></div>
+      <div style="display:grid;grid-template-columns:130px 1fr 180px 46px;background:rgba(0,212,200,.06);padding:6px 14px;font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:2px;border-bottom:1px solid var(--border);">
+        <span>TIME</span><span>ACTIVITY</span><span>WHO</span><span></span></div>
+      ${day.rows.map((r, ri) => `<div class="sched-row"><div class="sched-time">${r.time}</div><div class="sched-act">${r.activity}</div>
+        <div class="sched-who">${r.who.split(',').map(w=>`<span class="assignee-chip">${w.trim()}</span>`).join('')}</div>
+        <div class="sched-del"><button onclick="removeSchedRow(${day.id},${ri})">✕</button></div></div>`).join('')}
+      <div class="add-sched-row">
+        <input class="sched-input" id="sched-time-${day.id}" placeholder="Time (e.g. 10:30–11:30)" style="width:160px;">
+        <input class="sched-input" id="sched-act-${day.id}" placeholder="Activity description" style="flex:1;min-width:160px;">
+        <input class="sched-input" id="sched-who-${day.id}" placeholder="Who (e.g. E1, S3)" style="width:140px;">
+        <button class="btn btn-teal btn-sm" onclick="addSchedRow(${day.id})">+ ADD ROW</button></div>`;
+    container.appendChild(block);
+  });
+}
+
+function openAddCategory() {
+  document.getElementById('cat-name').value = ''; document.getElementById('cat-color').value = 'var(--teal)';
+  openModal('modal-cat');
+}
+
+function saveCategory() {
+  const name = document.getElementById('cat-name').value.trim(); if(!name) { alert('Category name required'); return; }
+  DATA.checklist.push({ id: ++DATA.nextId, name, color: document.getElementById('cat-color').value, items: [] });
+  closeModal('modal-cat'); renderChecklist();
+}
+
+function removeCategory(id) {
+  if(!confirm('Remove this category and all its items?')) return;
+  DATA.checklist = DATA.checklist.filter(c => c.id !== id); renderChecklist();
+}
+
+function toggleCheckItem(catId, itemId) {
+  const cat = DATA.checklist.find(c => c.id === catId); if(!cat) return;
+  const item = cat.items.find(i => i.id === itemId); if(item) item.done = !item.done;
+  updateChecklistProgress(); renderChecklist();
+}
+
+function removeCheckItem(catId, itemId) {
+  const cat = DATA.checklist.find(c => c.id === catId);
+  if(cat) cat.items = cat.items.filter(i => i.id !== itemId);
+  updateChecklistProgress(); renderChecklist();
+}
+
+function addCheckItem(catId) {
+  const input = document.getElementById('cl-input-' + catId);
+  const whoInput = document.getElementById('cl-who-' + catId);
+  const text = input.value.trim(); if(!text) return;
+  const cat = DATA.checklist.find(c => c.id === catId);
+  if(cat) cat.items.push({ id: ++DATA.nextId, text, who: whoInput.value.trim(), done: false });
+  input.value = ''; whoInput.value = ''; updateChecklistProgress(); renderChecklist();
+}
+
+function updateChecklistProgress() {
+  const allItems = DATA.checklist.flatMap(c => c.items);
+  const total = allItems.length; const done = allItems.filter(i => i.done).length;
+  const pct = total > 0 ? Math.round((done/total)*100) : 0;
+  document.getElementById('prog-pct').textContent = pct + '%';
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-text').textContent = `${done} of ${total} completed`;
+  const color = pct < 30 ? 'var(--red)' : pct < 70 ? 'var(--gold)' : 'var(--green)';
+  document.getElementById('prog-pct').style.color = color;
+  document.getElementById('prog-fill').style.background = color;
+}
+
+function renderChecklist() {
+  const grid = document.getElementById('checklist-grid'); grid.innerHTML = '';
+  DATA.checklist.forEach(cat => {
+    const card = document.createElement('div'); card.className = 'cl-card';
+    card.innerHTML = `<div class="cl-card-header"><h4 style="color:${cat.color};">${cat.name}</h4>
+      <button class="btn btn-red btn-sm" onclick="removeCategory(${cat.id})">✕</button></div>
+      <div class="cl-items">${cat.items.map(item => `
+        <div class="cl-item ${item.done?'checked':''}" onclick="toggleCheckItem(${cat.id},${item.id})">
+          <div class="cl-checkbox">✓</div><span class="cl-text">${item.text}</span>
+          ${item.who ? `<span class="cl-who">${item.who}</span>` : ''}
+          <button class="cl-del" onclick="event.stopPropagation();removeCheckItem(${cat.id},${item.id})">✕</button>
+        </div>`).join('')}</div>
+      <div class="cl-add-row" style="display:flex;flex-direction:column;gap:6px;">
+        <input class="cl-add-input" id="cl-input-${cat.id}" placeholder="+ Type new item and press Add..." onkeydown="if(event.key==='Enter')addCheckItem(${cat.id})">
+        <div style="display:flex;gap:6px;"><input class="cl-add-input" id="cl-who-${cat.id}" placeholder="Assigned to (e.g. S1)" style="width:140px;">
+        <button class="btn btn-teal btn-sm" onclick="addCheckItem(${cat.id})">ADD</button></div></div>`;
+    grid.appendChild(card);
+  });
+  updateChecklistProgress();
+}
+
+function renderOverview() {
+  const urgent = DATA.tasks.filter(t => t.priority === 'URGENT' && !t.done).length;
+  const done = DATA.tasks.filter(t => t.done).length;
+  const allItems = DATA.checklist.flatMap(c => c.items);
+  const clDone = allItems.filter(i => i.done).length;
+  document.getElementById('overview-stats').innerHTML = `
+    <div class="stat-card"><span class="stat-num" style="color:var(--gold);">${DATA.members.length}</span><span class="stat-lbl">Team Members</span></div>
+    <div class="stat-card"><span class="stat-num" style="color:var(--red);">${urgent}</span><span class="stat-lbl">Urgent Tasks Left</span></div>
+    <div class="stat-card"><span class="stat-num" style="color:var(--teal);">${DATA.tasks.length}</span><span class="stat-lbl">Total Tasks</span></div>
+    <div class="stat-card"><span class="stat-num" style="color:var(--green);">${done}</span><span class="stat-lbl">Tasks Done</span></div>
+    <div class="stat-card"><span class="stat-num" style="color:var(--blue);">${allItems.length > 0 ? Math.round(clDone/allItems.length*100) : 0}%</span><span class="stat-lbl">Checklist %</span></div>`;
+  [1,2,3].forEach(p => {
+    const el = document.getElementById('phase'+p+'-tasks');
+    const tasks = DATA.tasks.filter(t => t.phase === p);
+    el.innerHTML = tasks.length ? tasks.map(t => `<div style="display:flex;align-items:flex-start;gap:6px;padding:4px 0;border-bottom:1px solid var(--border);"><span style="color:var(--teal);margin-top:2px;">▸</span><span style="${t.done?'text-decoration:line-through;color:var(--muted);':''}">${t.title}</span></div>`).join('') : '<div style="color:var(--muted);font-size:11px;">No tasks in this phase</div>';
+  });
+  document.getElementById('overview-team').innerHTML = DATA.members.map(m => {
+    const c = colorStyle(m.color);
+    const initials = m.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    return `<div style="background:var(--panel);border:1px solid var(--border);border-left:4px solid ${c.bar};padding:14px;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+        <div class="avatar" style="width:36px;height:36px;font-size:12px;background:${c.bg};color:${c.text};border:2px solid ${c.border};">${initials}</div>
+        <div><div style="font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;color:var(--white);">${m.name}</div>
+        <div style="font-size:9px;color:var(--muted);font-family:'Share Tech Mono',monospace;letter-spacing:1px;">${m.squad}</div></div>
+      </div>${m.primary ? `<div style="font-size:11px;color:var(--text);">${m.primary}</div>` : ''}</div>`;
+  }).join('');
+}
+
+function updateCountdown() {
+  const event = new Date('2026-05-27T10:30:00');
+  const now = new Date(); const diff = event - now;
+  if(diff <= 0) { ['cd-d','cd-h','cd-m'].forEach(id => document.getElementById(id).textContent = '00'); document.getElementById('hdr-days').textContent = '🔴'; return; }
+  const d = Math.floor(diff/(1000*60*60*24));
+  const h = Math.floor((diff%(1000*60*60*24))/(1000*60*60));
+  const mn = Math.floor((diff%(1000*60*60))/(1000*60));
+  document.getElementById('cd-d').textContent = String(d).padStart(2,'0');
+  document.getElementById('cd-h').textContent = String(h).padStart(2,'0');
+  document.getElementById('cd-m').textContent = String(mn).padStart(2,'0');
+  document.getElementById('hdr-days').textContent = d;
+}
+
+function renderAll() { renderMembers(); renderTasks(); renderSchedule(); renderChecklist(); renderOverview(); }
+
+updateCountdown();
+setInterval(updateCountdown, 30000);
+renderAll();
+</script>
+</body>
+</html>
